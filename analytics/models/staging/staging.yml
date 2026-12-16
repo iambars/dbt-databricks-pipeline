@@ -1,0 +1,100 @@
+models:
+  - name: stg_job_postings
+    description: >
+      One row per posting per scrape day; a job re-scraped across days keeps every row
+      (the snapshot depends on them; fct_job_postings dedupes to one row per job).
+    columns:
+      - name: job_id
+        description: >
+          The scraper's posting id. Not unique at this grain by design; uniqueness is
+          promised, and tested, at fct_job_postings.
+
+      - name: job_title
+        description: Posting title as scraped.
+
+      - name: company_name
+        description: Employer name, trimmed; the natural key into dim_company.
+
+      - name: job_location
+        description: Posting location as scraped.
+
+      - name: job_via
+        description: >
+          Posting platform/source (renamed from job_via with the leading 'via '
+          scraper artifact stripped).
+
+      - name: job_posted_at
+        description: >
+          Raw relative posted time (e.g., '10 hours ago'), kept unparsed.
+          search_date carries the course's time axis.
+
+      - name: job_salary
+        description: >
+          Raw salary text, kept unparsed; the snapshot lesson diffs it across scrapes.
+
+      - name: job_schedule_type
+        description: >
+          As scraped; nulls are retained. Multiple schedule types may appear in
+          combinations (e.g., 'Full-time and Part-time'), so the accepted-values
+          test below uses warn severity rather than error.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Full-time", "Part-time", "Contractor", "Internship"]
+              config:
+                severity: warn
+
+      - name: job_work_from_home
+        description: True when the posting is flagged as remote.
+
+      - name: job_extensions_raw
+        description: >
+          Raw extensions associated with the job posting, retained as scraped.
+
+      - name: job_detected_extensions_raw
+        description: >
+          Raw extensions detected by the scraper, retained as scraped.
+
+      - name: search_at
+        description: >
+          Scrape timestamp (renamed from search_time); anchors the snapshot's updated_at.
+
+      - name: search_date
+        description: >
+          Scrape day; doubles as the incremental high-water mark in fct_job_postings.
+
+      - name: search_term
+        description: The role the scraper searched for; exactly three values by construction.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Data Engineer", "Data Analyst", "Data Scientist"]
+
+      - name: search_location
+        description: Location parameter the scraper searched under.
+
+  - name: stg_job_skills
+    description: >
+      One row per (job_id, skill_keyword), straight off the raw table. A skill_id repeats
+      on a job when the posting names it two ways (spark, pyspark). Deliberately boring;
+      rename, order, trim is the staging discipline working.
+    columns:
+      - name: job_id
+        description: >
+          Every row's parent exists in stg_job_postings; the course export's join guarantees
+          it, so the relationships test passes by construction. Same assertion the datanerd
+          pipeline runs nightly in production, where integrity is a real risk.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_job_postings')
+                field: job_id
+
+      - name: skill_id
+        description: Skill key; categorized by the skill_categories seed via dim_skill.
+        data_tests:
+          - not_null
+
+      - name: skill_keyword
+        description: Skill text as extracted, trimmed.
