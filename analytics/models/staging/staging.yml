@@ -10,30 +10,40 @@ models:
         description: >
           The scraper's posting identifier. Not unique at this grain by design;
           uniqueness is enforced at fct_job_postings.
-
       - name: job_title
         description: Job posting title as scraped.
-
       - name: company_name
         description: Employer name, trimmed; the natural key into dim_company.
-
       - name: job_location
         description: Job posting location as scraped.
-
       - name: job_via
         description: >
           Posting platform or source, with the leading 'via ' scraper artifact removed.
-
       - name: job_posted_at
         description: >
           Raw relative posting time (e.g., '10 hours ago'), retained unparsed.
           search_date provides the scrape date reference.
-
       - name: job_salary
         description: >
           Raw salary text, retained unparsed to support snapshot comparisons
           across scrape dates.
-
+      - name: salary_min
+        description: Lower bound parsed from the salary text; the single value when no range is given.
+      - name: salary_max
+        description: Upper bound parsed from the salary text; the single value when no range is given.
+      - name: salary_avg
+        description: >
+          THE standard salary measure: midpoint of the parsed range (a single value is its
+          own range). Deliberately unit-agnostic — always pair it with salary_period and
+          salary_currency filters; averaging across periods or currencies is mixing units.
+      - name: salary_period
+        description: "Pay period parsed from the salary text: year, hour, month, day, or week."
+      - name: salary_currency
+        description: >
+          Currency of the salary columns. Leading marker when present ('PKR', 'CA$', '₱');
+          a salaried row with no marker is stamped 'USD' — an explicit, documented assumption
+          (the scraper's locations are US-dominant) rather than a null you must remember the
+          meaning of. Null only when the row has no salary at all.
       - name: job_schedule_type
         description: >
           Job schedule type as scraped. Nulls are retained. Multiple schedule types
@@ -44,30 +54,22 @@ models:
                 values: ["Full-time", "Part-time", "Contractor", "Internship"]
               config:
                 severity: warn
-
       - name: job_work_from_home
         description: True when the posting is flagged as remote.
-
       - name: has_health_insurance
         description: True when the posting includes health insurance.
-
       - name: has_dental_insurance
         description: True when the posting includes dental insurance.
-
       - name: has_no_degree_mentioned
         description: True when the posting includes the No degree mentioned extension.
-
       - name: has_paid_time_off
         description: True when the posting includes paid time off.
-
       - name: search_at
         description: >
           Scrape timestamp (renamed from search_time); anchors the snapshot's updated_at.
-
       - name: search_date
         description: >
           Scrape date; serves as the incremental high-water mark in fct_job_postings.
-
       - name: search_term
         description: >
           The role searched for by the scraper. Exactly three values are expected.
@@ -75,7 +77,6 @@ models:
           - accepted_values:
               arguments:
                 values: ["Data Engineer", "Data Analyst", "Data Scientist"]
-
       - name: search_location
         description: Location parameter used by the scraper.
 
@@ -84,7 +85,6 @@ models:
       One row per job and extracted skill keyword. Multiple skill keywords may map
       to the same skill category (e.g., spark and pyspark). This model applies
       basic staging transformations, including renaming, ordering, and trimming.
-
     columns:
       - name: job_id
         description: >
@@ -96,11 +96,9 @@ models:
               arguments:
                 to: ref('stg_job_postings')
                 field: job_id
-
       - name: skill_id
         description: Skill key, categorized through the skill_categories seed via dim_skill.
         data_tests:
           - not_null
-
       - name: skill_keyword
         description: Extracted skill text, trimmed of leading and trailing whitespace.
