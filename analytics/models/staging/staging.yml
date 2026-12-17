@@ -16,7 +16,7 @@ models:
         description: Employer name, trimmed; the natural key into dim_company.
       - name: job_location
         description: Job posting location as scraped.
-      - name: job_via
+      - name: source_platform
         description: >
           Posting platform or source, with the leading 'via ' scraper artifact removed.
       - name: job_posted_at
