@@ -3,8 +3,7 @@
     'Dental insurance',
     'No degree mentioned',
     'Paid time off'
-] %}
-
+] %} 
 WITH source AS (
     SELECT *
     FROM {{ source('jobs', 'raw_job_postings') }}
@@ -35,13 +34,11 @@ cleaned AS (
         search_date,
         search_term,
         search_location,
-
-    {% for keyword in extension_keywords %}
+    {% for keyword in extension_keywords %} 
         ARRAY_CONTAINS(
             job_extensions,
             '{{ keyword }}'
-        )
-            AS has_{{ keyword | lower | replace(' ', '_') }}{{- "," if not loop.last }}
+        ) AS has_{{ slugify(keyword) }}{{- "," if not loop.last }}
 
     
     {% endfor %}
