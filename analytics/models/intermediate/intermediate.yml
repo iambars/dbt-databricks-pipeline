@@ -1,0 +1,16 @@
+models:
+  - name: int_skill_observations
+    description: >
+      One row per skill_id observed in the raw skill rows. This is the
+      "do the thinking once" layer: it re-aggregates 3,304,574 (job, skill keyword) rows into per-skill demand counts. Aggregates directly from staging rather than the fact table, so counts include orphan rows whose jobs never made it into fct (0 today). This behavior is intentional and documented rather than hidden. dim_skill joins these counts onto the seed taxonomy and serves them.
+
+    columns:
+      - name: skill_id
+        description: Skill key; defines the grain.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: postings_with_skill
+        description: >
+          Distinct jobs observed with this skill in staging. Includes jobs that never made it into fct; there are 0 such orphan jobs today.
