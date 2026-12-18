@@ -23,7 +23,7 @@ parsed AS (
 enriched AS (
     SELECT
         *,
-        {{ parse_salary('min') }} AS salary_min,
+        {{ parse_salary('min') }} AS salary_min, 
         {{ parse_salary('max') }} AS salary_max,
 
         -- Currency
@@ -60,7 +60,7 @@ cleaned AS (
         job_posted_at,
         job_schedule_type,
         job_work_from_home,
-        search_time AS search_at,
+        search_time AS searched_at,
         search_date,
         search_term,
         search_location,

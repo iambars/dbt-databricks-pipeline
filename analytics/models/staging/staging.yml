@@ -10,6 +10,8 @@ models:
         description: >
           The scraper's posting identifier. Not unique at this grain by design;
           uniqueness is enforced at fct_job_postings.
+        data_tests:
+          - not_null
       - name: job_title
         description: Job posting title as scraped.
       - name: company_name
@@ -29,8 +31,12 @@ models:
           across scrape dates.
       - name: salary_min
         description: Lower bound parsed from the salary text; the single value when no range is given.
+        data_tests:
+          - non_negative
       - name: salary_max
         description: Upper bound parsed from the salary text; the single value when no range is given.
+        data_tests:
+          - non_negative
       - name: salary_avg
         description: >
           THE standard salary measure: midpoint of the parsed range (a single value is its
