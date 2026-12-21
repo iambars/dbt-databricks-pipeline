@@ -33,8 +33,8 @@ FROM job_postings
 
 -- On incremental runs, only process records newer than the latest
 -- search_date already in the target table to avoid reprocessing old data.
-{% if is_incremental %}
-WHERE search_date > (SELECT MAX(search_date) FROM {{ this }})
+{% if is_incremental() %}
+    WHERE search_date > (SELECT MAX(search_date) FROM {{ this }})
 {% endif %}
 
 QUALIFY ROW_NUMBER() OVER (
